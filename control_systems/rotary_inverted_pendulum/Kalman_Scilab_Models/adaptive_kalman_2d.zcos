@@ -1,0 +1,1717 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XcosDiagram Background="white" Context="dt=0.1;&#xa;Q11=0.01; Q12=0; Q21=0; Q22=0.01;&#xa;R_meas=1.0;&#xa;P11_init=10; P12_init=0; P21_init=0; P22_init=10;" Grid="true" Title="Adaptive 2D Kalman Filter" Version="2.0">
+  <mxGraphModel>
+    <root>
+      <mxCell id="0"/>
+      <mxCell id="1" parent="0"/>
+
+      <!-- ============================================================ -->
+      <!-- CLOCK  (triggers discrete update every dt)                    -->
+      <!-- ============================================================ -->
+      <BasicBlock id="2" interfaceFunctionName="CLOCK_c" simulationFunctionName="csuper" simulationFunctionType="5" parent="1" value="CLOCK_c">
+        <mxCell style="CLOCK_c" vertex="1" parent="1">
+          <mxGeometry x="20" y="360" width="60" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+          </ScilabDouble>
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="0"/>
+          </ScilabDouble>
+        </Array>
+        <CommandPort id="2_cmd1" parent="2" value="">
+          <mxCell vertex="1" connectable="0" parent="2">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </CommandPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- GENSIN_f  : measurement signal (sine wave = true position)    -->
+      <!-- ============================================================ -->
+      <BasicBlock id="3" interfaceFunctionName="GENSIN_f" simulationFunctionName="gensin" simulationFunctionType="1" parent="1" value="GENSIN_f">
+        <mxCell style="GENSIN_f" vertex="1" parent="1">
+          <mxGeometry x="20" y="220" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="3_out1" parent="3" value="1">
+          <mxCell vertex="1" connectable="0" parent="3">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="3_ctrl1" parent="3" value="">
+          <mxCell vertex="1" connectable="0" parent="3">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- CONST_m : measurement noise variance R_meas (used in SUM)    -->
+      <!-- RANDBLK  : additive noise on measurement                     -->
+      <!-- ============================================================ -->
+      <BasicBlock id="4" interfaceFunctionName="RANDBLK_f" simulationFunctionName="rndblk" simulationFunctionType="1" parent="1" value="RANDBLK_f">
+        <mxCell style="RANDBLK_f" vertex="1" parent="1">
+          <mxGeometry x="20" y="140" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="0"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="1"/>
+            <data column="0" line="3" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="4_out1" parent="4" value="1">
+          <mxCell vertex="1" connectable="0" parent="4">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="4_ctrl1" parent="4" value="">
+          <mxCell vertex="1" connectable="0" parent="4">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- SUM: z = sine + noise  [+,+] -->
+      <BasicBlock id="5" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="z=sig+n">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="130" y="185" width="50" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="5_in1" parent="5" value="1">
+          <mxCell vertex="1" connectable="0" parent="5">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="5_in2" parent="5" value="2">
+          <mxCell vertex="1" connectable="0" parent="5">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="5_out1" parent="5" value="1">
+          <mxCell vertex="1" connectable="0" parent="5">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- STATE REGISTERS: x_est and v_est  (DOLLAR_m = 1/z delay)    -->
+      <!-- ============================================================ -->
+      <!-- x_est register -->
+      <BasicBlock id="10" interfaceFunctionName="DOLLAR_m" simulationFunctionName="dollar" simulationFunctionType="4" parent="1" value="x_est">
+        <mxCell style="DOLLAR_m" vertex="1" parent="1">
+          <mxGeometry x="560" y="140" width="70" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="1"/>
+            <data column="0" line="3" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="10_in1" parent="10" value="1">
+          <mxCell vertex="1" connectable="0" parent="10">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="10_out1" parent="10" value="1">
+          <mxCell vertex="1" connectable="0" parent="10">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="10_ctrl1" parent="10" value="">
+          <mxCell vertex="1" connectable="0" parent="10">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- v_est register -->
+      <BasicBlock id="11" interfaceFunctionName="DOLLAR_m" simulationFunctionName="dollar" simulationFunctionType="4" parent="1" value="v_est">
+        <mxCell style="DOLLAR_m" vertex="1" parent="1">
+          <mxGeometry x="560" y="240" width="70" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="1"/>
+            <data column="0" line="3" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="11_in1" parent="11" value="1">
+          <mxCell vertex="1" connectable="0" parent="11">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="11_out1" parent="11" value="1">
+          <mxCell vertex="1" connectable="0" parent="11">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="11_ctrl1" parent="11" value="">
+          <mxCell vertex="1" connectable="0" parent="11">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- PREDICTION:  x_bar = x_est + dt*v_est                       -->
+      <!-- ============================================================ -->
+      <!-- GAIN: dt * v_est -->
+      <BasicBlock id="20" interfaceFunctionName="GAINBLK_f" simulationFunctionName="gainblk" simulationFunctionType="1" parent="1" value="dt">
+        <mxCell style="GAINBLK_f" vertex="1" parent="1">
+          <mxGeometry x="680" y="245" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="dt"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="20_in1" parent="20" value="1">
+          <mxCell vertex="1" connectable="0" parent="20">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="20_out1" parent="20" value="1">
+          <mxCell vertex="1" connectable="0" parent="20">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: x_bar = x_est + dt*v_est  [+,+] -->
+      <BasicBlock id="21" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="x_bar">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="800" y="145" width="50" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="21_in1" parent="21" value="1">
+          <mxCell vertex="1" connectable="0" parent="21">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="21_in2" parent="21" value="2">
+          <mxCell vertex="1" connectable="0" parent="21">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="21_out1" parent="21" value="1">
+          <mxCell vertex="1" connectable="0" parent="21">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- ERROR:  err = z - x_bar  [+,-]                              -->
+      <!-- ============================================================ -->
+      <BasicBlock id="22" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="err=z-x_bar">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="900" y="145" width="50" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="-1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="22_in1" parent="22" value="1">
+          <mxCell vertex="1" connectable="0" parent="22">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="22_in2" parent="22" value="2">
+          <mxCell vertex="1" connectable="0" parent="22">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="22_out1" parent="22" value="1">
+          <mxCell vertex="1" connectable="0" parent="22">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- COVARIANCE REGISTERS:  P11, P12, P21, P22  (1/z)           -->
+      <!-- ============================================================ -->
+      <!-- P11 register -->
+      <BasicBlock id="30" interfaceFunctionName="DOLLAR_m" simulationFunctionName="dollar" simulationFunctionType="4" parent="1" value="P11">
+        <mxCell style="DOLLAR_m" vertex="1" parent="1">
+          <mxGeometry x="560" y="420" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="P11_init"/>
+            <data column="0" line="3" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="30_in1" parent="30" value="1">
+          <mxCell vertex="1" connectable="0" parent="30">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="30_out1" parent="30" value="1">
+          <mxCell vertex="1" connectable="0" parent="30">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="30_ctrl1" parent="30" value="">
+          <mxCell vertex="1" connectable="0" parent="30">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- P12 register -->
+      <BasicBlock id="31" interfaceFunctionName="DOLLAR_m" simulationFunctionName="dollar" simulationFunctionType="4" parent="1" value="P12">
+        <mxCell style="DOLLAR_m" vertex="1" parent="1">
+          <mxGeometry x="560" y="475" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="P12_init"/>
+            <data column="0" line="3" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="31_in1" parent="31" value="1">
+          <mxCell vertex="1" connectable="0" parent="31">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="31_out1" parent="31" value="1">
+          <mxCell vertex="1" connectable="0" parent="31">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="31_ctrl1" parent="31" value="">
+          <mxCell vertex="1" connectable="0" parent="31">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- P21 register -->
+      <BasicBlock id="32" interfaceFunctionName="DOLLAR_m" simulationFunctionName="dollar" simulationFunctionType="4" parent="1" value="P21">
+        <mxCell style="DOLLAR_m" vertex="1" parent="1">
+          <mxGeometry x="560" y="530" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="P21_init"/>
+            <data column="0" line="3" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="32_in1" parent="32" value="1">
+          <mxCell vertex="1" connectable="0" parent="32">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="32_out1" parent="32" value="1">
+          <mxCell vertex="1" connectable="0" parent="32">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="32_ctrl1" parent="32" value="">
+          <mxCell vertex="1" connectable="0" parent="32">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- P22 register -->
+      <BasicBlock id="33" interfaceFunctionName="DOLLAR_m" simulationFunctionName="dollar" simulationFunctionType="4" parent="1" value="P22">
+        <mxCell style="DOLLAR_m" vertex="1" parent="1">
+          <mxGeometry x="560" y="585" width="70" height="40" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="P22_init"/>
+            <data column="0" line="3" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="33_in1" parent="33" value="1">
+          <mxCell vertex="1" connectable="0" parent="33">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="33_out1" parent="33" value="1">
+          <mxCell vertex="1" connectable="0" parent="33">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+        <ControlPort id="33_ctrl1" parent="33" value="">
+          <mxCell vertex="1" connectable="0" parent="33">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- COVARIANCE PREDICTION                                        -->
+      <!-- P11' = P11 + dt*(P21+P12) + dt^2*P22 + Q11                 -->
+      <!-- P12' = P12 + dt*P22 + Q12                                   -->
+      <!-- P21' = P21 + dt*P22 + Q21                                   -->
+      <!-- P22' = P22 + Q22                                            -->
+      <!-- ============================================================ -->
+
+      <!-- GAIN: dt*P12 -->
+      <BasicBlock id="40" interfaceFunctionName="GAINBLK_f" simulationFunctionName="gainblk" simulationFunctionType="1" parent="1" value="dt*P12">
+        <mxCell style="GAINBLK_f" vertex="1" parent="1">
+          <mxGeometry x="680" y="476" width="70" height="35" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="dt"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="40_in1" parent="40" value="1">
+          <mxCell vertex="1" connectable="0" parent="40">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="40_out1" parent="40" value="1">
+          <mxCell vertex="1" connectable="0" parent="40">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- GAIN: dt*P21 -->
+      <BasicBlock id="41" interfaceFunctionName="GAINBLK_f" simulationFunctionName="gainblk" simulationFunctionType="1" parent="1" value="dt*P21">
+        <mxCell style="GAINBLK_f" vertex="1" parent="1">
+          <mxGeometry x="680" y="531" width="70" height="35" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="dt"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="41_in1" parent="41" value="1">
+          <mxCell vertex="1" connectable="0" parent="41">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="41_out1" parent="41" value="1">
+          <mxCell vertex="1" connectable="0" parent="41">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- GAIN: dt^2*P22 -->
+      <BasicBlock id="42" interfaceFunctionName="GAINBLK_f" simulationFunctionName="gainblk" simulationFunctionType="1" parent="1" value="dt2*P22">
+        <mxCell style="GAINBLK_f" vertex="1" parent="1">
+          <mxGeometry x="680" y="586" width="70" height="35" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="dt^2"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="42_in1" parent="42" value="1">
+          <mxCell vertex="1" connectable="0" parent="42">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="42_out1" parent="42" value="1">
+          <mxCell vertex="1" connectable="0" parent="42">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- GAIN: dt*P22 (for P12,P21 prediction) -->
+      <BasicBlock id="43" interfaceFunctionName="GAINBLK_f" simulationFunctionName="gainblk" simulationFunctionType="1" parent="1" value="dt*P22">
+        <mxCell style="GAINBLK_f" vertex="1" parent="1">
+          <mxGeometry x="680" y="640" width="70" height="35" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="dt"/>
+            <data column="0" line="1" value="1"/>
+            <data column="0" line="2" value="0"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="43_in1" parent="43" value="1">
+          <mxCell vertex="1" connectable="0" parent="43">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="43_out1" parent="43" value="1">
+          <mxCell vertex="1" connectable="0" parent="43">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- CONST Q11 -->
+      <BasicBlock id="50" interfaceFunctionName="CONST_m" simulationFunctionName="cstblk" simulationFunctionType="1" parent="1" value="Q11">
+        <mxCell style="CONST_m" vertex="1" parent="1">
+          <mxGeometry x="680" y="408" width="70" height="30" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="Q11"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="50_out1" parent="50" value="1">
+          <mxCell vertex="1" connectable="0" parent="50">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- CONST Q12 -->
+      <BasicBlock id="51" interfaceFunctionName="CONST_m" simulationFunctionName="cstblk" simulationFunctionType="1" parent="1" value="Q12">
+        <mxCell style="CONST_m" vertex="1" parent="1">
+          <mxGeometry x="900" y="483" width="70" height="30" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="Q12"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="51_out1" parent="51" value="1">
+          <mxCell vertex="1" connectable="0" parent="51">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- CONST Q21 -->
+      <BasicBlock id="52" interfaceFunctionName="CONST_m" simulationFunctionName="cstblk" simulationFunctionType="1" parent="1" value="Q21">
+        <mxCell style="CONST_m" vertex="1" parent="1">
+          <mxGeometry x="900" y="540" width="70" height="30" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="Q21"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="52_out1" parent="52" value="1">
+          <mxCell vertex="1" connectable="0" parent="52">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- CONST Q22 -->
+      <BasicBlock id="53" interfaceFunctionName="CONST_m" simulationFunctionName="cstblk" simulationFunctionType="1" parent="1" value="Q22">
+        <mxCell style="CONST_m" vertex="1" parent="1">
+          <mxGeometry x="900" y="597" width="70" height="30" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="Q22"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="53_out1" parent="53" value="1">
+          <mxCell vertex="1" connectable="0" parent="53">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: P11_pred = P11 + dt*P12 + dt*P21 + dt^2*P22 + Q11 -->
+      <BasicBlock id="60" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="P11_pred">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="800" y="400" width="55" height="60" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+            <data column="2" line="0" value="1"/>
+            <data column="3" line="0" value="1"/>
+            <data column="4" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="60_in1" parent="60" value="1">
+          <mxCell vertex="1" connectable="0" parent="60">
+            <mxGeometry x="0" y="0.1" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="60_in2" parent="60" value="2">
+          <mxCell vertex="1" connectable="0" parent="60">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="60_in3" parent="60" value="3">
+          <mxCell vertex="1" connectable="0" parent="60">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="60_in4" parent="60" value="4">
+          <mxCell vertex="1" connectable="0" parent="60">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="60_in5" parent="60" value="5">
+          <mxCell vertex="1" connectable="0" parent="60">
+            <mxGeometry x="0" y="0.9" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="60_out1" parent="60" value="1">
+          <mxCell vertex="1" connectable="0" parent="60">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: P12_pred = P12 + dt*P22 + Q12 -->
+      <BasicBlock id="61" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="P12_pred">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="800" y="472" width="55" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+            <data column="2" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="61_in1" parent="61" value="1">
+          <mxCell vertex="1" connectable="0" parent="61">
+            <mxGeometry x="0" y="0.25" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="61_in2" parent="61" value="2">
+          <mxCell vertex="1" connectable="0" parent="61">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="61_in3" parent="61" value="3">
+          <mxCell vertex="1" connectable="0" parent="61">
+            <mxGeometry x="0" y="0.75" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="61_out1" parent="61" value="1">
+          <mxCell vertex="1" connectable="0" parent="61">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: P21_pred = P21 + dt*P22 + Q21 -->
+      <BasicBlock id="62" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="P21_pred">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="800" y="530" width="55" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+            <data column="2" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="62_in1" parent="62" value="1">
+          <mxCell vertex="1" connectable="0" parent="62">
+            <mxGeometry x="0" y="0.25" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="62_in2" parent="62" value="2">
+          <mxCell vertex="1" connectable="0" parent="62">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="62_in3" parent="62" value="3">
+          <mxCell vertex="1" connectable="0" parent="62">
+            <mxGeometry x="0" y="0.75" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="62_out1" parent="62" value="1">
+          <mxCell vertex="1" connectable="0" parent="62">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: P22_pred = P22 + Q22 -->
+      <BasicBlock id="63" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="P22_pred">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="800" y="588" width="55" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="63_in1" parent="63" value="1">
+          <mxCell vertex="1" connectable="0" parent="63">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="63_in2" parent="63" value="2">
+          <mxCell vertex="1" connectable="0" parent="63">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="63_out1" parent="63" value="1">
+          <mxCell vertex="1" connectable="0" parent="63">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- KALMAN GAIN:  S = P11_pred + R;  K1 = P11'/S; K2 = P21'/S  -->
+      <!-- ============================================================ -->
+      <!-- CONST R_meas -->
+      <BasicBlock id="70" interfaceFunctionName="CONST_m" simulationFunctionName="cstblk" simulationFunctionType="1" parent="1" value="R_meas">
+        <mxCell style="CONST_m" vertex="1" parent="1">
+          <mxGeometry x="900" y="385" width="70" height="30" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="R_meas"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="70_out1" parent="70" value="1">
+          <mxCell vertex="1" connectable="0" parent="70">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: S = P11_pred + R  [+,+] -->
+      <BasicBlock id="71" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="S=P11+R">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="1000" y="388" width="50" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="71_in1" parent="71" value="1">
+          <mxCell vertex="1" connectable="0" parent="71">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="71_in2" parent="71" value="2">
+          <mxCell vertex="1" connectable="0" parent="71">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="71_out1" parent="71" value="1">
+          <mxCell vertex="1" connectable="0" parent="71">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- DIV: K1 = P11_pred / S   (PRODUCT with division on input 2) -->
+      <BasicBlock id="72" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="K1=P11/S">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1100" y="380" width="60" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="1/"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="72_in1" parent="72" value="1">
+          <mxCell vertex="1" connectable="0" parent="72">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="72_in2" parent="72" value="2">
+          <mxCell vertex="1" connectable="0" parent="72">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="72_out1" parent="72" value="1">
+          <mxCell vertex="1" connectable="0" parent="72">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- DIV: K2 = P21_pred / S -->
+      <BasicBlock id="73" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="K2=P21/S">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1100" y="460" width="60" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="1/"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="73_in1" parent="73" value="1">
+          <mxCell vertex="1" connectable="0" parent="73">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="73_in2" parent="73" value="2">
+          <mxCell vertex="1" connectable="0" parent="73">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="73_out1" parent="73" value="1">
+          <mxCell vertex="1" connectable="0" parent="73">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- CORRECTION:  x_new = x_bar + K1*err; v_new = v_bar + K2*err -->
+      <!-- ============================================================ -->
+      <!-- PROD: K1 * error -->
+      <BasicBlock id="80" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="K1*err">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1220" y="130" width="60" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="**"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="80_in1" parent="80" value="1">
+          <mxCell vertex="1" connectable="0" parent="80">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="80_in2" parent="80" value="2">
+          <mxCell vertex="1" connectable="0" parent="80">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="80_out1" parent="80" value="1">
+          <mxCell vertex="1" connectable="0" parent="80">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- PROD: K2 * error -->
+      <BasicBlock id="81" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="K2*err">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1220" y="240" width="60" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="**"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="81_in1" parent="81" value="1">
+          <mxCell vertex="1" connectable="0" parent="81">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="81_in2" parent="81" value="2">
+          <mxCell vertex="1" connectable="0" parent="81">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="81_out1" parent="81" value="1">
+          <mxCell vertex="1" connectable="0" parent="81">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: x_new = x_bar + K1*err -->
+      <BasicBlock id="82" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="x_new">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="1320" y="135" width="50" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="82_in1" parent="82" value="1">
+          <mxCell vertex="1" connectable="0" parent="82">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="82_in2" parent="82" value="2">
+          <mxCell vertex="1" connectable="0" parent="82">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="82_out1" parent="82" value="1">
+          <mxCell vertex="1" connectable="0" parent="82">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: v_new = v_bar + K2*err -->
+      <BasicBlock id="83" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="v_new">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="1320" y="245" width="50" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="83_in1" parent="83" value="1">
+          <mxCell vertex="1" connectable="0" parent="83">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="83_in2" parent="83" value="2">
+          <mxCell vertex="1" connectable="0" parent="83">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="83_out1" parent="83" value="1">
+          <mxCell vertex="1" connectable="0" parent="83">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- COVARIANCE UPDATE                                            -->
+      <!-- P11_new=(1-K1)*P11';  P12_new=(1-K1)*P12';                 -->
+      <!-- P21_new=P21'–K2*P11'; P22_new=P22'–K2*P12'                 -->
+      <!-- ============================================================ -->
+      <!-- CONST 1.0 for (1 - K1) -->
+      <BasicBlock id="90" interfaceFunctionName="CONST_m" simulationFunctionName="cstblk" simulationFunctionType="1" parent="1" value="1.0">
+        <mxCell style="CONST_m" vertex="1" parent="1">
+          <mxGeometry x="1220" y="380" width="50" height="30" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitOutputPort id="90_out1" parent="90" value="1">
+          <mxCell vertex="1" connectable="0" parent="90">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: (1 - K1)  [+,-] -->
+      <BasicBlock id="91" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="1-K1">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="1300" y="375" width="50" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="-1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="91_in1" parent="91" value="1">
+          <mxCell vertex="1" connectable="0" parent="91">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="91_in2" parent="91" value="2">
+          <mxCell vertex="1" connectable="0" parent="91">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="91_out1" parent="91" value="1">
+          <mxCell vertex="1" connectable="0" parent="91">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- PROD: P11_new = (1-K1)*P11_pred -->
+      <BasicBlock id="92" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="P11_new">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1390" y="400" width="60" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="**"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="92_in1" parent="92" value="1">
+          <mxCell vertex="1" connectable="0" parent="92">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="92_in2" parent="92" value="2">
+          <mxCell vertex="1" connectable="0" parent="92">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="92_out1" parent="92" value="1">
+          <mxCell vertex="1" connectable="0" parent="92">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- PROD: P12_new = (1-K1)*P12_pred -->
+      <BasicBlock id="93" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="P12_new">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1390" y="460" width="60" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="**"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="93_in1" parent="93" value="1">
+          <mxCell vertex="1" connectable="0" parent="93">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="93_in2" parent="93" value="2">
+          <mxCell vertex="1" connectable="0" parent="93">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="93_out1" parent="93" value="1">
+          <mxCell vertex="1" connectable="0" parent="93">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- PROD: K2 * P11_pred  (for P21 update) -->
+      <BasicBlock id="94" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="K2*P11p">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1300" y="525" width="60" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="**"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="94_in1" parent="94" value="1">
+          <mxCell vertex="1" connectable="0" parent="94">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="94_in2" parent="94" value="2">
+          <mxCell vertex="1" connectable="0" parent="94">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="94_out1" parent="94" value="1">
+          <mxCell vertex="1" connectable="0" parent="94">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: P21_new = P21_pred - K2*P11_pred  [+,-] -->
+      <BasicBlock id="95" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="P21_new">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="1390" y="520" width="50" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="-1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="95_in1" parent="95" value="1">
+          <mxCell vertex="1" connectable="0" parent="95">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="95_in2" parent="95" value="2">
+          <mxCell vertex="1" connectable="0" parent="95">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="95_out1" parent="95" value="1">
+          <mxCell vertex="1" connectable="0" parent="95">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- PROD: K2 * P12_pred  (for P22 update) -->
+      <BasicBlock id="96" interfaceFunctionName="PRODUCT" simulationFunctionName="prod" simulationFunctionType="1" parent="1" value="K2*P12p">
+        <mxCell style="PRODUCT" vertex="1" parent="1">
+          <mxGeometry x="1300" y="585" width="60" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="2"/>
+            <data column="0" line="1" value="**"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="96_in1" parent="96" value="1">
+          <mxCell vertex="1" connectable="0" parent="96">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="96_in2" parent="96" value="2">
+          <mxCell vertex="1" connectable="0" parent="96">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="96_out1" parent="96" value="1">
+          <mxCell vertex="1" connectable="0" parent="96">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- SUM: P22_new = P22_pred - K2*P12_pred  [+,-] -->
+      <BasicBlock id="97" interfaceFunctionName="BIGSOM_f" simulationFunctionName="bigsum" simulationFunctionType="1" parent="1" value="P22_new">
+        <mxCell style="BIGSOM_f" vertex="1" parent="1">
+          <mxGeometry x="1390" y="580" width="50" height="45" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabDouble as="exprs" scilabClass="Double">
+            <data column="0" line="0" value="1"/>
+            <data column="1" line="0" value="-1"/>
+          </ScilabDouble>
+        </Array>
+        <ExplicitInputPort id="97_in1" parent="97" value="1">
+          <mxCell vertex="1" connectable="0" parent="97">
+            <mxGeometry x="0" y="0.3" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitInputPort id="97_in2" parent="97" value="2">
+          <mxCell vertex="1" connectable="0" parent="97">
+            <mxGeometry x="0" y="0.7" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ExplicitOutputPort id="97_out1" parent="97" value="1">
+          <mxCell vertex="1" connectable="0" parent="97">
+            <mxGeometry x="1" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitOutputPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- SCOPES                                                       -->
+      <!-- ============================================================ -->
+      <!-- CSCOPE: x_est -->
+      <BasicBlock id="100" interfaceFunctionName="CSCOPE" simulationFunctionName="cscope" simulationFunctionType="4" parent="1" value="x_est">
+        <mxCell style="CSCOPE" vertex="1" parent="1">
+          <mxGeometry x="1480" y="135" width="80" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="30"/>
+            <data column="0" line="3" value="-2 2"/>
+            <data column="0" line="4" value="0"/>
+            <data column="0" line="5" value="0.1"/>
+            <data column="0" line="6" value="5"/>
+            <data column="0" line="7" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="100_in1" parent="100" value="1">
+          <mxCell vertex="1" connectable="0" parent="100">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ControlPort id="100_ctrl1" parent="100" value="">
+          <mxCell vertex="1" connectable="0" parent="100">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- CSCOPE: v_est -->
+      <BasicBlock id="101" interfaceFunctionName="CSCOPE" simulationFunctionName="cscope" simulationFunctionType="4" parent="1" value="v_est">
+        <mxCell style="CSCOPE" vertex="1" parent="1">
+          <mxGeometry x="1480" y="245" width="80" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="30"/>
+            <data column="0" line="3" value="-5 5"/>
+            <data column="0" line="4" value="0"/>
+            <data column="0" line="5" value="0.1"/>
+            <data column="0" line="6" value="5"/>
+            <data column="0" line="7" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="101_in1" parent="101" value="1">
+          <mxCell vertex="1" connectable="0" parent="101">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ControlPort id="101_ctrl1" parent="101" value="">
+          <mxCell vertex="1" connectable="0" parent="101">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- CSCOPE: K1 gain (shows decay over time) -->
+      <BasicBlock id="102" interfaceFunctionName="CSCOPE" simulationFunctionName="cscope" simulationFunctionType="4" parent="1" value="K1_gain">
+        <mxCell style="CSCOPE" vertex="1" parent="1">
+          <mxGeometry x="1220" y="380" width="80" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="30"/>
+            <data column="0" line="3" value="0 1"/>
+            <data column="0" line="4" value="0"/>
+            <data column="0" line="5" value="0.1"/>
+            <data column="0" line="6" value="5"/>
+            <data column="0" line="7" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="102_in1" parent="102" value="1">
+          <mxCell vertex="1" connectable="0" parent="102">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ControlPort id="102_ctrl1" parent="102" value="">
+          <mxCell vertex="1" connectable="0" parent="102">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- CSCOPE: P11 covariance -->
+      <BasicBlock id="103" interfaceFunctionName="CSCOPE" simulationFunctionName="cscope" simulationFunctionType="4" parent="1" value="P11_cov">
+        <mxCell style="CSCOPE" vertex="1" parent="1">
+          <mxGeometry x="1480" y="400" width="80" height="50" as="geometry"/>
+        </mxCell>
+        <Array as="exprs">
+          <ScilabString as="exprs">
+            <data column="0" line="0" value="1"/>
+            <data column="0" line="1" value="-1"/>
+            <data column="0" line="2" value="30"/>
+            <data column="0" line="3" value="0 15"/>
+            <data column="0" line="4" value="0"/>
+            <data column="0" line="5" value="0.1"/>
+            <data column="0" line="6" value="5"/>
+            <data column="0" line="7" value="1"/>
+          </ScilabString>
+        </Array>
+        <ExplicitInputPort id="103_in1" parent="103" value="1">
+          <mxCell vertex="1" connectable="0" parent="103">
+            <mxGeometry x="0" y="0.5" as="geometry" relative="1"/>
+          </mxCell>
+        </ExplicitInputPort>
+        <ControlPort id="103_ctrl1" parent="103" value="">
+          <mxCell vertex="1" connectable="0" parent="103">
+            <mxGeometry x="0.5" y="1" as="geometry" relative="1"/>
+          </mxCell>
+        </ControlPort>
+      </BasicBlock>
+
+      <!-- ============================================================ -->
+      <!-- EXPLICIT LINKS                                               -->
+      <!-- ============================================================ -->
+
+      <!-- sine -> SUM z -->
+      <ExplicitLink id="L1" parent="1">
+        <mxCell edge="1" source="3_out1" target="5_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- noise -> SUM z -->
+      <ExplicitLink id="L2" parent="1">
+        <mxCell edge="1" source="4_out1" target="5_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- z -> error SUM (in1 = z) -->
+      <ExplicitLink id="L3" parent="1">
+        <mxCell edge="1" source="5_out1" target="22_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- x_est -> x_bar SUM (in1) -->
+      <ExplicitLink id="L4" parent="1">
+        <mxCell edge="1" source="10_out1" target="21_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- v_est -> GAIN dt -->
+      <ExplicitLink id="L5" parent="1">
+        <mxCell edge="1" source="11_out1" target="20_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- GAIN dt -> x_bar SUM (in2) -->
+      <ExplicitLink id="L6" parent="1">
+        <mxCell edge="1" source="20_out1" target="21_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- x_bar -> error SUM (in2, subtracted) -->
+      <ExplicitLink id="L7" parent="1">
+        <mxCell edge="1" source="21_out1" target="22_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- error -> K1*err product (in2) -->
+      <ExplicitLink id="L8" parent="1">
+        <mxCell edge="1" source="22_out1" target="80_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- error -> K2*err product (in2) -->
+      <ExplicitLink id="L9" parent="1">
+        <mxCell edge="1" source="22_out1" target="81_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- K1 -> K1*err product (in1) -->
+      <ExplicitLink id="L10" parent="1">
+        <mxCell edge="1" source="72_out1" target="80_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- K2 -> K2*err product (in1) -->
+      <ExplicitLink id="L11" parent="1">
+        <mxCell edge="1" source="73_out1" target="81_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- x_bar -> x_new SUM (in1) -->
+      <ExplicitLink id="L12" parent="1">
+        <mxCell edge="1" source="21_out1" target="82_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- K1*err -> x_new SUM (in2) -->
+      <ExplicitLink id="L13" parent="1">
+        <mxCell edge="1" source="80_out1" target="82_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- v_est -> v_new SUM (in1 = v_bar, since v_bar=v_est) -->
+      <ExplicitLink id="L14" parent="1">
+        <mxCell edge="1" source="11_out1" target="83_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- K2*err -> v_new SUM (in2) -->
+      <ExplicitLink id="L15" parent="1">
+        <mxCell edge="1" source="81_out1" target="83_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- x_new -> x_est register -->
+      <ExplicitLink id="L16" parent="1">
+        <mxCell edge="1" source="82_out1" target="10_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- v_new -> v_est register -->
+      <ExplicitLink id="L17" parent="1">
+        <mxCell edge="1" source="83_out1" target="11_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- x_new -> x_est scope -->
+      <ExplicitLink id="L18" parent="1">
+        <mxCell edge="1" source="82_out1" target="100_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- v_new -> v_est scope -->
+      <ExplicitLink id="L19" parent="1">
+        <mxCell edge="1" source="83_out1" target="101_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- Covariance prediction wiring -->
+      <!-- P11 -> P11_pred SUM (in1) -->
+      <ExplicitLink id="L20" parent="1">
+        <mxCell edge="1" source="30_out1" target="60_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P12 -> GAIN dt*P12 -->
+      <ExplicitLink id="L21" parent="1">
+        <mxCell edge="1" source="31_out1" target="40_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- dt*P12 -> P11_pred SUM (in2) -->
+      <ExplicitLink id="L22" parent="1">
+        <mxCell edge="1" source="40_out1" target="60_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P21 -> GAIN dt*P21 -->
+      <ExplicitLink id="L23" parent="1">
+        <mxCell edge="1" source="32_out1" target="41_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- dt*P21 -> P11_pred SUM (in3) -->
+      <ExplicitLink id="L24" parent="1">
+        <mxCell edge="1" source="41_out1" target="60_in3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P22 -> GAIN dt^2*P22 -->
+      <ExplicitLink id="L25" parent="1">
+        <mxCell edge="1" source="33_out1" target="42_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- dt^2*P22 -> P11_pred SUM (in4) -->
+      <ExplicitLink id="L26" parent="1">
+        <mxCell edge="1" source="42_out1" target="60_in4" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- Q11 -> P11_pred SUM (in5) -->
+      <ExplicitLink id="L27" parent="1">
+        <mxCell edge="1" source="50_out1" target="60_in5" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- P22 -> GAIN dt*P22 -->
+      <ExplicitLink id="L28" parent="1">
+        <mxCell edge="1" source="33_out1" target="43_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P12 -> P12_pred SUM (in1) -->
+      <ExplicitLink id="L29" parent="1">
+        <mxCell edge="1" source="31_out1" target="61_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- dt*P22 -> P12_pred SUM (in2) -->
+      <ExplicitLink id="L30" parent="1">
+        <mxCell edge="1" source="43_out1" target="61_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- Q12 -> P12_pred SUM (in3) -->
+      <ExplicitLink id="L31" parent="1">
+        <mxCell edge="1" source="51_out1" target="61_in3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- P21 -> P21_pred SUM (in1) -->
+      <ExplicitLink id="L32" parent="1">
+        <mxCell edge="1" source="32_out1" target="62_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- dt*P22 -> P21_pred SUM (in2) -->
+      <ExplicitLink id="L33" parent="1">
+        <mxCell edge="1" source="43_out1" target="62_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- Q21 -> P21_pred SUM (in3) -->
+      <ExplicitLink id="L34" parent="1">
+        <mxCell edge="1" source="52_out1" target="62_in3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- P22 -> P22_pred SUM (in1) -->
+      <ExplicitLink id="L35" parent="1">
+        <mxCell edge="1" source="33_out1" target="63_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- Q22 -> P22_pred SUM (in2) -->
+      <ExplicitLink id="L36" parent="1">
+        <mxCell edge="1" source="53_out1" target="63_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- Kalman gain: P11_pred -> SUM S (in1) -->
+      <ExplicitLink id="L37" parent="1">
+        <mxCell edge="1" source="60_out1" target="71_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- R_meas -> SUM S (in2) -->
+      <ExplicitLink id="L38" parent="1">
+        <mxCell edge="1" source="70_out1" target="71_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P11_pred -> DIV K1 (in1 = numerator) -->
+      <ExplicitLink id="L39" parent="1">
+        <mxCell edge="1" source="60_out1" target="72_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- S -> DIV K1 (in2 = denominator) -->
+      <ExplicitLink id="L40" parent="1">
+        <mxCell edge="1" source="71_out1" target="72_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P21_pred -> DIV K2 (in1 = numerator) -->
+      <ExplicitLink id="L41" parent="1">
+        <mxCell edge="1" source="62_out1" target="73_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- S -> DIV K2 (in2 = denominator) -->
+      <ExplicitLink id="L42" parent="1">
+        <mxCell edge="1" source="71_out1" target="73_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- K1 -> K1 scope -->
+      <ExplicitLink id="L43" parent="1">
+        <mxCell edge="1" source="72_out1" target="102_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- Covariance update -->
+      <!-- CONST 1 -> (1-K1) SUM (in1) -->
+      <ExplicitLink id="L44" parent="1">
+        <mxCell edge="1" source="90_out1" target="91_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- K1 -> (1-K1) SUM (in2, subtracted) -->
+      <ExplicitLink id="L45" parent="1">
+        <mxCell edge="1" source="72_out1" target="91_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- (1-K1) -> P11_new PROD (in1) -->
+      <ExplicitLink id="L46" parent="1">
+        <mxCell edge="1" source="91_out1" target="92_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P11_pred -> P11_new PROD (in2) -->
+      <ExplicitLink id="L47" parent="1">
+        <mxCell edge="1" source="60_out1" target="92_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- (1-K1) -> P12_new PROD (in1) -->
+      <ExplicitLink id="L48" parent="1">
+        <mxCell edge="1" source="91_out1" target="93_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P12_pred -> P12_new PROD (in2) -->
+      <ExplicitLink id="L49" parent="1">
+        <mxCell edge="1" source="61_out1" target="93_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- K2 -> K2*P11' PROD (in1) -->
+      <ExplicitLink id="L50" parent="1">
+        <mxCell edge="1" source="73_out1" target="94_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P11_pred -> K2*P11' PROD (in2) -->
+      <ExplicitLink id="L51" parent="1">
+        <mxCell edge="1" source="60_out1" target="94_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P21_pred -> P21_new SUM (in1) -->
+      <ExplicitLink id="L52" parent="1">
+        <mxCell edge="1" source="62_out1" target="95_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- K2*P11' -> P21_new SUM (in2, subtracted) -->
+      <ExplicitLink id="L53" parent="1">
+        <mxCell edge="1" source="94_out1" target="95_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- K2 -> K2*P12' PROD (in1) -->
+      <ExplicitLink id="L54" parent="1">
+        <mxCell edge="1" source="73_out1" target="96_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P12_pred -> K2*P12' PROD (in2) -->
+      <ExplicitLink id="L55" parent="1">
+        <mxCell edge="1" source="61_out1" target="96_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P22_pred -> P22_new SUM (in1) -->
+      <ExplicitLink id="L56" parent="1">
+        <mxCell edge="1" source="63_out1" target="97_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- K2*P12' -> P22_new SUM (in2, subtracted) -->
+      <ExplicitLink id="L57" parent="1">
+        <mxCell edge="1" source="96_out1" target="97_in2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- Feedback P_new -> P registers -->
+      <!-- P11_new -> P11 register -->
+      <ExplicitLink id="L58" parent="1">
+        <mxCell edge="1" source="92_out1" target="30_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P12_new -> P12 register -->
+      <ExplicitLink id="L59" parent="1">
+        <mxCell edge="1" source="93_out1" target="31_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P21_new -> P21 register -->
+      <ExplicitLink id="L60" parent="1">
+        <mxCell edge="1" source="95_out1" target="32_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+      <!-- P22_new -> P22 register -->
+      <ExplicitLink id="L61" parent="1">
+        <mxCell edge="1" source="97_out1" target="33_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- P11_new -> P11 scope -->
+      <ExplicitLink id="L62" parent="1">
+        <mxCell edge="1" source="92_out1" target="103_in1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </ExplicitLink>
+
+      <!-- ============================================================ -->
+      <!-- EVENT LINKS (clock to DOLLAR blocks and SCOPEs)             -->
+      <!-- ============================================================ -->
+      <CommandControlLink id="CL1" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="3_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL2" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="4_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL3" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="10_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL4" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="11_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL5" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="30_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL6" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="31_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL7" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="32_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL8" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="33_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL9" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="100_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL10" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="101_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL11" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="102_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+      <CommandControlLink id="CL12" parent="1">
+        <mxCell edge="1" source="2_cmd1" target="103_ctrl1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </CommandControlLink>
+
+    </root>
+  </mxGraphModel>
+</XcosDiagram>

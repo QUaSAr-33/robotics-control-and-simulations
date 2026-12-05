@@ -1,0 +1,7 @@
+quasar-os-kickoff/
+__pycache__/
+*.pyc
+.vscode/
+*.slxc
+slprj/
+.DS_Store
